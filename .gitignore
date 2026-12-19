@@ -1,0 +1,5 @@
+reference-0x4c4a/
+qmk_firmware/
+*.hex
+*.bin
+.build/
