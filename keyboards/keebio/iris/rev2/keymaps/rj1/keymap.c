@@ -2,6 +2,10 @@
 
 enum layers { _BASE, _LOWER, _RAISE, _ADJUST };
 
+// Bisect mouse (raise layer): each key keeps one half/quadrant of the active area
+// and warps the cursor to its centre. Layout mirrors a numpad: 7 8 9 / 4 5 6 / 1 2 3.
+enum custom_keycodes { BIS_UL = SAFE_RANGE, BIS_U, BIS_UR, BIS_L, BIS_RST, BIS_R, BIS_DL, BIS_D, BIS_DR, BIS_CLK, BIS_RCL };
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT(
         QK_GESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_BSPC,
@@ -19,10 +23,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_RAISE] = LAYOUT(
         KC_F12, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11,
-        RM_TOGG, KC_EXLM, KC_UP, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, QK_BOOT,
-        RM_NEXT, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGUP, KC_UNDS, KC_EQL, KC_HOME, RM_HUEU, RM_SATU, RM_VALU, KC_BSLS,
-        KC_MUTE, KC_MSTP, KC_MPLY, KC_VOLD, KC_PGDN, KC_MINS, KC_LPRN, KC_TRNS, KC_PLUS, KC_END, RM_HUED, RM_SATD, RM_VALD, EE_CLR,
-        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS
+        RM_TOGG, KC_EXLM, KC_UP, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, BIS_UL, BIS_U, BIS_UR, KC_RPRN, QK_BOOT,
+        RM_NEXT, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGUP, KC_UNDS, KC_EQL, BIS_L, BIS_RST, BIS_R, RM_VALU, KC_BSLS,
+        KC_MUTE, KC_MSTP, KC_MPLY, KC_VOLD, KC_PGDN, KC_MINS, KC_PGUP, KC_PGDN, KC_PLUS, BIS_DL, BIS_D, BIS_DR, RM_VALD, EE_CLR,
+        KC_TRNS, KC_TRNS, BIS_CLK, BIS_RCL, KC_TRNS, KC_TRNS
     ),
     [_ADJUST] = LAYOUT(
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
@@ -33,7 +37,49 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     )
 };
 
+static void bis_reset(void);
+
 // Hold MO(1) + MO(2) together -> ADJUST
 layer_state_t layer_state_set_user(layer_state_t state) {
+    if (!layer_state_cmp(state, _RAISE)) bis_reset();
     return update_tri_layer_state(state, _LOWER, _RAISE, _ADJUST);
+}
+
+static float x0 = 0, y0 = 0, x1 = 1, y1 = 1;
+
+static void bis_reset(void) { x0 = y0 = 0; x1 = y1 = 1; }
+
+// h: -1 keep left, +1 keep right; v: -1 keep top, +1 keep bottom (0 = no change on that axis)
+static void bis_step(int h, int v) {
+    float mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    if (h < 0) x1 = mx; else if (h > 0) x0 = mx;
+    if (v < 0) y1 = my; else if (v > 0) y0 = my;
+    digitizer_in_range_on();
+    digitizer_set_position((x0 + x1) / 2, (y0 + y1) / 2);
+}
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (!record->event.pressed) return true;
+    switch (keycode) {
+        case BIS_UL:  bis_step(-1, -1); return false;
+        case BIS_U:   bis_step(0, -1);  return false;
+        case BIS_UR:  bis_step(1, -1);  return false;
+        case BIS_L:   bis_step(-1, 0);  return false;
+        case BIS_R:   bis_step(1, 0);   return false;
+        case BIS_DL:  bis_step(-1, 1);  return false;
+        case BIS_D:   bis_step(0, 1);   return false;
+        case BIS_DR:  bis_step(1, 1);   return false;
+        case BIS_RST: bis_reset(); bis_step(0, 0); return false; // clear: back to full screen, cursor to centre
+        case BIS_CLK:
+            digitizer_tip_switch_on();
+            wait_ms(20);
+            digitizer_tip_switch_off();
+            bis_reset();
+            return false;
+        case BIS_RCL:
+            tap_code16(MS_BTN2); // mouse button acts where the digitizer left the cursor
+            bis_reset();
+            return false;
+    }
+    return true;
 }
