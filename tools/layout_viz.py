@@ -136,7 +136,7 @@ const BASE={Escape:['KC_GESC','QK_GESC'],Backspace:['KC_BSPC'],Tab:['KC_TAB'],Sh
  NumpadAdd:['KC_PPLS'],NumpadSubtract:['KC_PMNS']};
 for(let i=0;i<10;i++){BASE['Digit'+i]=['KC_'+i];BASE['Numpad'+i]=['KC_P'+i]}
 for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')BASE['Key'+c]=['KC_'+c];
-for(let i=1;i<=12;i++)BASE['F'+i]=['KC_F'+i];
+for(let i=1;i<=24;i++)BASE['F'+i]=['KC_F'+i];
 // shifted keycodes the board sends as Shift+key (KC_EXLM is Shift+1 on the wire)
 const SHIFT={Digit1:'KC_EXLM',Digit2:'KC_AT',Digit3:'KC_HASH',Digit4:'KC_DLR',Digit5:'KC_PERC',Digit6:'KC_CIRC',Digit7:'KC_AMPR',
  Digit8:'KC_ASTR',Digit9:'KC_LPRN',Digit0:'KC_RPRN',Minus:'KC_UNDS',Equal:'KC_PLUS',Backquote:'KC_TILD',Backslash:'KC_PIPE',
