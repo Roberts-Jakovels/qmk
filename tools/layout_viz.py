@@ -28,7 +28,7 @@ LABEL = {
     "SCLN": ";", "QUOT": "'", "COMM": ",", "DOT": ".", "SLSH": "/", "BSLS": "\\", "MINS": "-", "EQL": "=",
     "LBRC": "[", "RBRC": "]", "GRV": "`", "TILD": "~", "EXLM": "!", "AT": "@", "HASH": "#", "DLR": "$",
     "PERC": "%", "CIRC": "^", "AMPR": "&", "ASTR": "*", "LPRN": "(", "RPRN": ")", "UNDS": "_", "PLUS": "+",
-    "PIPE": "|", "LCBR": "{", "RCBR": "}", "VOLU": "Vol+", "VOLD": "Vol−", "MUTE": "Mute",
+    "PIPE": "|", "LCBR": "{", "RCBR": "}", "VOLU": "Vol+", "VOLD": "Vol−", 
     "MPRV": "⏮", "MNXT": "⏭", "MPLY": "⏯", "MSTP": "⏹", "NO": "", "TRNS": "▽",
     "QK_BOOT": "BOOT", "EE_CLR": "EE clr", 
     
