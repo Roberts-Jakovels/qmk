@@ -3,3 +3,5 @@ qmk_firmware/
 *.hex
 *.bin
 .build/
+layout.html
+venv/
