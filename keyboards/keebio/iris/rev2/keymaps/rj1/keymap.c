@@ -3,8 +3,8 @@
 enum layers { _BASE, _LOWER, _RAISE, _ADJUST };
 
 // Bisect mouse (adjust layer: hold lower + raise): each key keeps one half/quadrant of the active area
-// and warps the cursor to its centre. Layout mirrors a numpad: 7 8 9 / 4 5 6 / 1 2 3.
-enum custom_keycodes { BIS_UL = SAFE_RANGE, BIS_U, BIS_UR, BIS_L, BIS_RST, BIS_R, BIS_DL, BIS_D, BIS_DR, BIS_CLK, BIS_RCL };
+// and warps the cursor to its centre. Keys sit on W/A/S/D; Q and E clear.
+enum custom_keycodes { BIS_U = SAFE_RANGE, BIS_L, BIS_RST, BIS_R, BIS_D, BIS_CLK, BIS_RCL };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASE] = LAYOUT(
@@ -30,9 +30,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_ADJUST] = LAYOUT(
         KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
-        RM_TOGG, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, BIS_UL, BIS_U, BIS_UR, KC_TRNS, QK_BOOT,
-        RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, KC_TRNS, KC_TRNS, KC_TRNS, BIS_L, BIS_RST, BIS_R, KC_TRNS, KC_TRNS,
-        KC_TRNS, RM_HUED, RM_SATD, RM_VALD, KC_TRNS, KC_TRNS, KC_PGUP, KC_PGDN, KC_TRNS, BIS_DL, BIS_D, BIS_DR, KC_TRNS, EE_CLR,
+        KC_TRNS, BIS_RST, BIS_U, BIS_RST, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, QK_BOOT,
+        KC_TRNS, BIS_L, BIS_D, BIS_R, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS,
+        KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_PGUP, KC_PGDN, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, EE_CLR,
         KC_TRNS, KC_TRNS, BIS_CLK, BIS_RCL, KC_TRNS, KC_TRNS
     )
 };
@@ -61,14 +61,10 @@ static void bis_step(int h, int v) {
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!record->event.pressed) return true;
     switch (keycode) {
-        case BIS_UL:  bis_step(-1, -1); return false;
         case BIS_U:   bis_step(0, -1);  return false;
-        case BIS_UR:  bis_step(1, -1);  return false;
         case BIS_L:   bis_step(-1, 0);  return false;
         case BIS_R:   bis_step(1, 0);   return false;
-        case BIS_DL:  bis_step(-1, 1);  return false;
         case BIS_D:   bis_step(0, 1);   return false;
-        case BIS_DR:  bis_step(1, 1);   return false;
         case BIS_RST: bis_reset(); bis_step(0, 0); return false; // clear: back to full screen, cursor to centre
         case BIS_CLK:
             tap_code16(MS_BTN1); // same path as right click; digitizer tip was not seen as a click on Linux
